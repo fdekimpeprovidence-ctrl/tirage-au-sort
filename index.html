@@ -6,9 +6,7 @@
 <meta name="theme-color" content="#0f1923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tirage P5">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Tirage P6A">
 <title>Tirage au Sort – La Providence</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -140,30 +138,31 @@ header p { color:var(--muted); font-size:0.85rem; margin-top:2px; }
 @keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spinner { display:inline-block; width:7px; height:7px; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:spin 0.7s linear infinite; }
+
+.import-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;width:100%;margin-bottom:12px;font-size:0.8rem;color:var(--muted)}
+.import-row .st{flex:1;min-width:150px}
+.import-btn{background:var(--card);border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:6px 16px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.8rem;cursor:pointer}
+.info-line{font-size:0.76rem;color:var(--muted);margin-bottom:12px;align-self:flex-start;line-height:1.5}
+.grp-avg{margin-left:auto;font-size:0.75rem;color:var(--muted)}
+.pc{opacity:0.75;font-weight:700;font-size:0.72rem}
 </style>
 </head>
 <body>
 
 <header>
   <h1>🎲 Tirage au Sort</h1>
-  <p>École La Providence – P6A · 15 élèves</p>
+  <p>École La Providence – P6A · 14 élèves</p>
 </header>
-
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('tirage')">🎯 Tirage</button>
-  <button class="tab-btn" onclick="switchTab('groupes')">👥 Groupes</button>
-  <button class="tab-btn" onclick="switchTab('niveaux')">📊 Niveaux</button>
-</div>
 
 <!-- TIRAGE -->
 <div class="panel visible" id="panel-tirage">
   <div class="task-bar">
     <span class="task-label">Tâche</span>
-    <input type="text" id="task-input" placeholder="Ex : Lire le texte…" value="Lire le texte">
+    <input type="text" id="task-input" placeholder="Ex : Lire le texte…" value="Lire le texte" onchange="saveState()">
     <button class="task-change-btn" onclick="changeTask()">↺ Nouvelle tâche</button>
   </div>
   <div class="counter-row">
-    <span>Restants : <span class="cnt-rem" id="cnt-rem">15</span></span>
+    <span>Restants : <span class="cnt-rem" id="cnt-rem">14</span></span>
     <span>Passés : <span class="cnt-done" id="cnt-done">0</span></span>
   </div>
   <div class="draw-zone">
@@ -178,235 +177,62 @@ header p { color:var(--muted); font-size:0.85rem; margin-top:2px; }
     <div class="list-card remaining"><h3>✅ Restants</h3><div class="names-list" id="list-remaining"></div></div>
     <div class="list-card passed"><h3>☑️ Passés</h3><div class="names-list" id="list-passed"></div></div>
   </div>
-  <button class="reset-btn" onclick="resetTask()">🔄 Réinitialiser cette tâche</button>
-</div>
-
-<!-- GROUPES -->
-<div class="panel" id="panel-groupes">
-  <div id="no-levels-warn" class="no-levels-warn" style="display:none">
-    ⚠️ Aucun niveau encodé. Va dans <strong>Niveaux</strong> pour les saisir.
-  </div>
-  <div class="group-controls">
-    <label>Matière :</label>
-    <select class="subject-select" id="group-subject">
-      <option value="francais">📖 Français</option>
-      <option value="maths">🔢 Maths</option>
-      <option value="eveil">🌍 Éveil</option>
-    </select>
-    <label style="margin-left:6px">Taille :</label>
-    <input type="number" class="size-input" id="group-size" value="4" min="2" max="9">
-    <button class="gen-btn" onclick="generateGroups()">⚡ Générer</button>
-  </div>
-  <div class="legend">
-    <span class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Fort</span>
-    <span class="legend-item"><span class="legend-dot" style="background:var(--accent)"></span>Moyen</span>
-    <span class="legend-item"><span class="legend-dot" style="background:#e88"></span>Faible</span>
-    <span class="legend-item"><span class="legend-dot" style="background:var(--muted)"></span>Non classé</span>
-  </div>
-  <div class="groups-grid" id="groups-grid">
-    <p style="color:var(--muted);font-size:0.88rem;text-align:center;padding:20px">Choisis la matière et la taille, puis clique sur ⚡ Générer.</p>
-  </div>
-</div>
-
-<!-- NIVEAUX -->
-<div class="panel" id="panel-niveaux">
-
-  <!-- Setup API si pas encore configuré -->
-  <div class="api-setup" id="api-setup">
-    <h3>⚙️ Configuration JSONBin (une seule fois)</h3>
-    <p>
-      1. Crée un compte gratuit sur <a href="https://jsonbin.io" target="_blank">jsonbin.io</a><br>
-      2. Va dans <strong>API Keys</strong> → copie ta <strong>Secret Key</strong><br>
-      3. Colle-la ici — les niveaux seront synchronisés automatiquement sur tous tes appareils.
-    </p>
-    <div class="api-row">
-      <input class="api-input" type="password" id="api-key-input" placeholder="$2a$10$xxxxxxxxxxxxx...">
-      <button class="api-save-btn" onclick="saveApiKey()">Enregistrer</button>
-    </div>
-  </div>
-
-  <div class="levels-header">
-    <div class="levels-intro" style="margin-bottom:0;flex:1">
-      <strong>Encode les niveaux</strong> selon les bulletins. Les modifications sont sauvegardées automatiquement.
-    </div>
-    <div class="sync-status" id="sync-status">
-      <span class="sync-dot"></span> <span id="sync-label">En attente</span>
-    </div>
-  </div>
-
-  <br>
-  <table class="levels-table">
-    <thead>
-      <tr>
-        <th>Élève</th>
-        <th>📖 Français</th>
-        <th>🔢 Maths</th>
-        <th>🌍 Éveil</th>
-      </tr>
-    </thead>
-    <tbody id="levels-body"></tbody>
-  </table>
+  <button class="reset-btn" onclick="cleanAll()">🧹 Nettoyer (recommencer à zéro)</button>
 </div>
 
 <script>
 const ALL_NAMES = [
-  "Wissam","Ismaël","Gabriel","Salimatou","Adam",
-  "Nael","Alyia","Maria","Noah","Victoria",
-  "Dua","Laura","Toby","Malik","Bryan"
+  "Wissam","Ismaël","Salimatou","Adam","Nael",
+  "Alyia","Maria","Noah","Victoria","Dua",
+  "Laura","Toby","Malik","Bryan"
 ];
-
-const SUBJECT_OPTIONS = { francais:['fort','moyen','faible'], maths:['fort','moyen','faible'], eveil:['fort','faible'] };
-const LVL_LABELS = { fort:'Fort', moyen:'Moyen', faible:'Faible' };
-
-let levels = {};
-ALL_NAMES.forEach(n => levels[n] = { francais:null, maths:null, eveil:null });
+const STATE_KEY = 'tirage_p6a_state';
 
 let remaining = [...ALL_NAMES];
 let passed = [];
 let isRolling = false;
-let saveTimer = null;
 
-// ── JSONBin ──
-const BIN_ID_KEY  = 'tirage_bin_id';
-const API_KEY_KEY = 'tirage_api_key';
-
-function getApiKey()  { return localStorage.getItem(API_KEY_KEY) || ''; }
-function getBinId()   { return localStorage.getItem(BIN_ID_KEY)  || ''; }
-
-function saveApiKey() {
-  const key = document.getElementById('api-key-input').value.trim();
-  if (!key) return;
-  localStorage.setItem(API_KEY_KEY, key);
-  document.getElementById('api-setup').style.display = 'none';
-  setSyncStatus('saving', 'Connexion…');
-  // Tente de charger un bin existant, sinon en crée un
-  const binId = getBinId();
-  if (binId) {
-    loadFromBin();
-  } else {
-    createBin();
-  }
-}
-
-function setSyncStatus(state, label) {
-  const el = document.getElementById('sync-status');
-  const dot = el.querySelector('.sync-dot');
-  el.className = 'sync-status ' + state;
-  document.getElementById('sync-label').textContent = label;
-  if (state === 'saving') {
-    dot.innerHTML = '';
-    dot.outerHTML; // force reflow
-    el.querySelector('.sync-dot') && (el.querySelector('.sync-dot').style.display = 'none');
-    // remplace dot par spinner
-    document.getElementById('sync-label').previousElementSibling.className = 'spinner';
-  } else {
-    const spinner = el.querySelector('.spinner');
-    if (spinner) { spinner.className = 'sync-dot'; }
-  }
-}
-
-async function createBin() {
-  try {
-    const res = await fetch('https://api.jsonbin.io/v3/b', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': getApiKey(),
-        'X-Bin-Name': 'niveaux-p5-providence',
-        'X-Bin-Private': 'true'
-      },
-      body: JSON.stringify({ levels })
-    });
-    const data = await res.json();
-    if (data.metadata && data.metadata.id) {
-      localStorage.setItem(BIN_ID_KEY, data.metadata.id);
-      setSyncStatus('saved', 'Sauvegardé ✓');
-    } else {
-      setSyncStatus('error', 'Erreur création');
-    }
-  } catch(e) {
-    setSyncStatus('error', 'Erreur réseau');
-  }
-}
-
-async function loadFromBin() {
-  const binId = getBinId();
-  if (!binId || !getApiKey()) return;
-  setSyncStatus('saving', 'Chargement…');
-  try {
-    const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
-      headers: { 'X-Master-Key': getApiKey() }
-    });
-    const data = await res.json();
-    if (data.record && data.record.levels) {
-      const remote = data.record.levels;
-      ALL_NAMES.forEach(n => { if (remote[n]) levels[n] = { ...levels[n], ...remote[n] }; });
-      renderLevelsTable();
-      setSyncStatus('saved', 'Chargé ✓');
-    } else {
-      setSyncStatus('saved', 'Prêt');
-    }
-  } catch(e) {
-    setSyncStatus('error', 'Erreur chargement');
-  }
-}
-
-async function saveToBin() {
-  const binId = getBinId();
-  if (!binId || !getApiKey()) return;
-  setSyncStatus('saving', 'Sauvegarde…');
-  try {
-    const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': getApiKey()
-      },
-      body: JSON.stringify({ levels })
-    });
-    const data = await res.json();
-    if (data.metadata) {
-      setSyncStatus('saved', 'Sauvegardé ✓');
-    } else {
-      setSyncStatus('error', 'Erreur sauvegarde');
-    }
-  } catch(e) {
-    setSyncStatus('error', 'Erreur réseau');
-  }
-}
-
-function scheduleSave() {
-  clearTimeout(saveTimer);
-  setSyncStatus('saving', 'Modification…');
-  saveTimer = setTimeout(saveToBin, 1500);
-}
-
-// ── TABS ──
-function switchTab(tab) {
-  document.querySelectorAll('.tab-btn').forEach((b,i) => {
-    b.classList.toggle('active', ['tirage','groupes','niveaux'][i] === tab);
-  });
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
-  document.getElementById('panel-' + tab).classList.add('visible');
-  if (tab === 'niveaux') renderLevelsTable();
-  if (tab === 'groupes') checkLevelsWarning();
-}
-
-// ── TIRAGE ──
 function shuffle(arr) {
   const a = [...arr];
-  for (let i = a.length-1; i > 0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]] = [a[j],a[i]];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+
+/* ── TIRAGE ── */
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify({
+      passed: passed,
+      task: document.getElementById('task-input').value
+    }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
+    if (!s) return;
+    passed = (s.passed || []).filter(n => ALL_NAMES.includes(n));
+    remaining = ALL_NAMES.filter(n => !passed.includes(n));
+    if (s.task) document.getElementById('task-input').value = s.task;
+    if (remaining.length === 0 && passed.length > 0) {
+      document.getElementById('name-hint').textContent = '🎉 Tous les élèves sont passés !';
+      document.getElementById('name-display').className = 'name-display done';
+    } else if (passed.length > 0) {
+      document.getElementById('name-hint').textContent = 'Plus que ' + remaining.length + ' élève' + (remaining.length > 1 ? 's' : '');
+    }
+  } catch(e) {}
 }
 
 function renderTirage() {
   document.getElementById('cnt-rem').textContent = remaining.length;
   document.getElementById('cnt-done').textContent = passed.length;
-  document.getElementById('list-remaining').innerHTML = [...remaining].sort().map(n=>`<span class="name-chip">${n}</span>`).join('');
-  document.getElementById('list-passed').innerHTML = [...passed].sort().map(n=>`<span class="name-chip">${n}</span>`).join('');
+  document.getElementById('list-remaining').innerHTML = [...remaining].sort().map(n => '<span class="name-chip">' + n + '</span>').join('');
+  document.getElementById('list-passed').innerHTML = [...passed].sort().map(n => '<span class="name-chip">' + n + '</span>').join('');
   document.getElementById('draw-btn').disabled = remaining.length === 0;
 }
 
@@ -421,7 +247,7 @@ function draw() {
   display.className = 'name-display active';
   nameEl.classList.remove('pop');
   let ticks = 0;
-  const maxTicks = 18 + Math.floor(Math.random()*10);
+  const maxTicks = 18 + Math.floor(Math.random() * 10);
   const pool = shuffle(remaining);
   let poolIdx = 0;
   const interval = setInterval(() => {
@@ -431,30 +257,24 @@ function draw() {
     if (ticks >= maxTicks) {
       clearInterval(interval);
       nameEl.classList.remove('rolling');
-      const idx = Math.floor(Math.random()*remaining.length);
+      const idx = Math.floor(Math.random() * remaining.length);
       const chosen = remaining[idx];
-      remaining.splice(idx,1);
+      remaining.splice(idx, 1);
       passed.push(chosen);
       nameEl.textContent = chosen;
       void nameEl.offsetWidth;
       nameEl.classList.add('pop');
       hint.textContent = remaining.length === 0
         ? '🎉 Tous les élèves sont passés !'
-        : `Plus que ${remaining.length} élève${remaining.length>1?'s':''}`;
+        : 'Plus que ' + remaining.length + ' élève' + (remaining.length > 1 ? 's' : '');
       if (remaining.length === 0) display.className = 'name-display done';
       spawnConfetti();
       renderTirage();
+      saveState();
       isRolling = false;
       if (remaining.length > 0) btn.disabled = false;
     }
-  }, 80 - Math.floor(ticks*2));
-}
-
-function changeTask() {
-  const inp = document.getElementById('task-input');
-  const v = prompt('Nouvelle tâche :', inp.value);
-  if (v !== null && v.trim()) inp.value = v.trim();
-  resetTask();
+  }, 80);
 }
 
 function resetTask() {
@@ -466,6 +286,19 @@ function resetTask() {
   document.getElementById('name-hint').textContent = 'Prêt à tirer';
   document.getElementById('draw-btn').disabled = false;
   renderTirage();
+  saveState();
+}
+
+function changeTask() {
+  const inp = document.getElementById('task-input');
+  const v = prompt('Nouvelle tâche :', inp.value);
+  if (v !== null && v.trim()) inp.value = v.trim();
+  resetTask();
+}
+
+function cleanAll() {
+  if (!confirm('Tout remettre à zéro ? Tous les élèves redeviennent tirables.')) return;
+  resetTask();
 }
 
 function spawnConfetti() {
@@ -473,112 +306,15 @@ function spawnConfetti() {
   for (let i = 0; i < 26; i++) {
     const el = document.createElement('div');
     el.className = 'confetti-piece';
-    el.style.cssText = `left:${20+Math.random()*60}vw;top:-20px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*9}px;height:${6+Math.random()*9}px;animation-duration:${1.2+Math.random()*1.5}s;animation-delay:${Math.random()*0.4}s`;
+    el.style.cssText = 'left:' + (20+Math.random()*60) + 'vw;top:-20px;background:' + colors[Math.floor(Math.random()*colors.length)] + ';width:' + (6+Math.random()*9) + 'px;height:' + (6+Math.random()*9) + 'px;animation-duration:' + (1.2+Math.random()*1.5) + 's;animation-delay:' + (Math.random()*0.4) + 's';
     document.body.appendChild(el);
     el.addEventListener('animationend', () => el.remove());
   }
 }
 
-// ── NIVEAUX ──
-function renderLevelsTable() {
-  document.getElementById('levels-body').innerHTML = [...ALL_NAMES].sort().map(name => {
-    const cols = ['francais','maths','eveil'].map(sub => {
-      const btns = SUBJECT_OPTIONS[sub].map(lvl => {
-        const sel = levels[name][sub] === lvl ? `sel-${lvl}` : '';
-        return `<button class="lvl-btn ${sel}" onclick="setLevel('${name}','${sub}','${lvl}')">${LVL_LABELS[lvl]}</button>`;
-      }).join('');
-      return `<td><div class="level-btn-group">${btns}</div></td>`;
-    }).join('');
-    return `<tr><td class="student-name-cell">${name}</td>${cols}</tr>`;
-  }).join('');
-}
-
-function setLevel(name, subject, lvl) {
-  levels[name][subject] = levels[name][subject] === lvl ? null : lvl;
-  renderLevelsTable();
-  scheduleSave();
-}
-
-// ── GROUPES ──
-function checkLevelsWarning() {
-  const hasAny = ALL_NAMES.some(n => levels[n].francais || levels[n].maths || levels[n].eveil);
-  document.getElementById('no-levels-warn').style.display = hasAny ? 'none' : 'block';
-}
-
-function generateGroups() {
-  const subject = document.getElementById('group-subject').value;
-  const size = Math.max(2, Math.min(9, parseInt(document.getElementById('group-size').value)||4));
-
-  // Séparer par niveau (mélangés aléatoirement dans chaque bucket)
-  const fort = [], moyen = [], faible = [], nc = [];
-  shuffle(ALL_NAMES).forEach(n => {
-    const lvl = levels[n][subject];
-    if (lvl==='fort') fort.push(n);
-    else if (lvl==='moyen') moyen.push(n);
-    else if (lvl==='faible') faible.push(n);
-    else nc.push(n);
-  });
-
-  const nbGroups = Math.ceil(ALL_NAMES.length / size);
-  const groups = Array.from({length:nbGroups}, ()=>[]);
-
-  // ÉTAPE 1 : 1 fort par groupe max (round-robin)
-  fort.forEach((name, i) => groups[i % nbGroups].push(name));
-
-  // ÉTAPE 2 : 1 faible par groupe, décalé pour ne pas toujours être avec le même fort
-  const offset = Math.floor(nbGroups / 2);
-  faible.forEach((name, i) => groups[(i + offset) % nbGroups].push(name));
-
-  // ÉTAPE 3 : moyen puis nc dans les groupes les moins remplis en priorité
-  [...moyen, ...nc].forEach(name => {
-    const target = groups.reduce((min, g, i) => g.length < groups[min].length ? i : min, 0);
-    groups[target].push(name);
-  });
-
-  renderGroups(groups, subject);
-}
-
-function interleaveArrays(...arrays) {
-  const result = [];
-  const max = Math.max(...arrays.map(a=>a.length));
-  for (let i=0; i<max; i++) arrays.forEach(arr => { if (i<arr.length) result.push(arr[i]); });
-  return result;
-}
-
-function renderGroups(groups, subject) {
-  const icons = { francais:'📖', maths:'🔢', eveil:'🌍' };
-  document.getElementById('groups-grid').innerHTML = groups.filter(g=>g.length).map((g,gi) => {
-    const members = g.map(name => {
-      const lvl = levels[name][subject] || 'nc';
-      return `<span class="member-chip level-${lvl}"><span class="level-dot"></span>${name}</span>`;
-    }).join('');
-    return `<div class="group-card">
-      <div class="group-card-header">
-        <div class="group-num">${gi+1}</div>
-        <span style="color:var(--muted);font-size:0.8rem">${g.length} élève${g.length>1?'s':''} · ${icons[subject]}</span>
-      </div>
-      <div class="group-members">${members}</div>
-    </div>`;
-  }).join('');
-}
-
-// ── INIT ──
-(function init() {
-  renderTirage();
-  renderLevelsTable();
-
-  const apiKey = getApiKey();
-  const binId  = getBinId();
-
-  if (apiKey) {
-    document.getElementById('api-setup').style.display = 'none';
-    if (binId) {
-      loadFromBin();
-    } else {
-      createBin();
-    }
-  }
-})();
+/* ── INIT ── */
+loadState();
+renderTirage();
 </script>
 </body>
 </html>
