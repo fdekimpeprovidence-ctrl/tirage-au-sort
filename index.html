@@ -145,6 +145,8 @@ header p { color:var(--muted); font-size:0.85rem; margin-top:2px; }
 .info-line{font-size:0.76rem;color:var(--muted);margin-bottom:12px;align-self:flex-start;line-height:1.5}
 .grp-avg{margin-left:auto;font-size:0.75rem;color:var(--muted)}
 .pc{opacity:0.75;font-weight:700;font-size:0.72rem}
+.name-chip.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.name-chip.tap:active{transform:scale(0.94)}
 </style>
 </head>
 <body>
@@ -177,6 +179,7 @@ header p { color:var(--muted); font-size:0.85rem; margin-top:2px; }
     <div class="list-card remaining"><h3>✅ Restants</h3><div class="names-list" id="list-remaining"></div></div>
     <div class="list-card passed"><h3>☑️ Passés</h3><div class="names-list" id="list-passed"></div></div>
   </div>
+  <div style="font-size:0.74rem;color:var(--muted);margin-top:12px;text-align:center">👆 Touche un prénom pour le faire passer de « Restants » à « Passés » (et inversement)</div>
   <button class="reset-btn" onclick="cleanAll()">🧹 Nettoyer (recommencer à zéro)</button>
 </div>
 
@@ -231,8 +234,8 @@ function loadState() {
 function renderTirage() {
   document.getElementById('cnt-rem').textContent = remaining.length;
   document.getElementById('cnt-done').textContent = passed.length;
-  document.getElementById('list-remaining').innerHTML = [...remaining].sort().map(n => '<span class="name-chip">' + n + '</span>').join('');
-  document.getElementById('list-passed').innerHTML = [...passed].sort().map(n => '<span class="name-chip">' + n + '</span>').join('');
+  document.getElementById('list-remaining').innerHTML = [...remaining].sort().map(n => '<span class="name-chip tap" data-n="' + n + '" onclick="toggleName(this.dataset.n)">' + n + '</span>').join('');
+  document.getElementById('list-passed').innerHTML = [...passed].sort().map(n => '<span class="name-chip tap" data-n="' + n + '" onclick="toggleName(this.dataset.n)">' + n + '</span>').join('');
   document.getElementById('draw-btn').disabled = remaining.length === 0;
 }
 
@@ -275,6 +278,28 @@ function draw() {
       if (remaining.length > 0) btn.disabled = false;
     }
   }, 80);
+}
+
+function toggleName(n) {
+  if (isRolling) return;
+  if (remaining.includes(n)) {
+    remaining = remaining.filter(x => x !== n);
+    passed.push(n);
+  } else if (passed.includes(n)) {
+    passed = passed.filter(x => x !== n);
+    remaining.push(n);
+  }
+  const hint = document.getElementById('name-hint');
+  const display = document.getElementById('name-display');
+  if (remaining.length === 0) {
+    hint.textContent = '🎉 Tous les élèves sont passés !';
+    display.className = 'name-display done';
+  } else {
+    hint.textContent = passed.length ? 'Plus que ' + remaining.length + ' élève' + (remaining.length > 1 ? 's' : '') : 'Prêt à tirer';
+    display.className = 'name-display';
+  }
+  renderTirage();
+  saveState();
 }
 
 function resetTask() {
